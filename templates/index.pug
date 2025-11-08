@@ -1,0 +1,10 @@
+doctype html
+html
+  head
+    title Ajouter un utilisateur
+  body
+    h1 Ajouter un utilisateur
+    form(action="/add-user" method="POST")
+      label(for="name") Nom :
+      input(type="text" name="name" required)
+      button(type="submit") Ajouter

@@ -1,0 +1,45 @@
+
+services:
+  mongo:
+    image: mongo:6.0
+    container_name: mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: pass
+      MONGO_INITDB_DATABASE: project
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  mongo-express:
+    image: mongo-express:1.0
+    container_name: mongo-express
+    depends_on:
+      - mongo
+    environment:
+      ME_CONFIG_MONGODB_SERVER: mongo
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: pass
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: pass
+    ports:
+      - "8888:8081"
+
+  saraf-ai:
+    image: node:20
+    container_name: saraf-ai
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: ["node", "main.js"]
+    depends_on:
+      - mongo
+    environment:
+      MONGO_URL: "mongodb://admin:pass@mongo:27017/project?authSource=admin"
+
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo-data:
